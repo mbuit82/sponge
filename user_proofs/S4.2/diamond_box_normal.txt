@@ -3,7 +3,7 @@ Theorem: |- ML(P -> Q) -> (MLP -> MLQ)
 
 Proof
 1. |- ML(LP -> LQ) -> (LMLP -> M((LP -> LQ) & LP))  by citing lemma_for_S42 (from S4)
-2. |- ((LP -> LQ) & LP) -> LQ                       by classical result
+2. |- ((LP -> LQ) & LP) -> LQ                       by classical reasoning
 3. |- M((LP -> LQ) & LP) -> MLQ                     by K reasoning: 2
 4. |- ML(LP -> LQ) -> (LMLP -> MLQ)                 by strengthening: 3 1
 

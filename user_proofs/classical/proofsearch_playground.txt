@@ -1,21 +1,26 @@
-Theorem: |- (~B -> ~A) -> (A -> B)
+Theorem: |- (A -> B) -> (~B -> ~A)
+
 
 Proof
-1. |- (~B -> ~A) -> (A -> B) by classical result
+1. |- (A -> B) -> ((B -> C) -> (A -> C)) by classical reasoning
 QED
-1. |- (A -> B) -> (~~A -> ~~B) by classical result
+1. |- (A -> B) -> (~B -> ~A) by classical reasoning
 QED
-1. |- ((A -> B) -> A) -> A by classical result
+1. |- (~B -> ~A) -> (A -> B) by classical reasoning
 QED
-1. |- (~A -> A) -> A by classical result
+1. |- (A -> B) -> (~~A -> ~~B) by classical reasoning
 QED
-1. |- (((D -> G) & B) -> C) -> ((D -> G) -> (B -> C)) by classical result
+1. |- ((A -> B) -> A) -> A by classical reasoning
 QED
-1. |- (A -> B) -> (~B -> ~A) by classical result
+1. |- (~A -> A) -> A by classical reasoning
 QED
-1. |- ((A v B) -> C) -> ((A -> C) & (B -> C))          by classical result
+1. |- (((D -> G) & B) -> C) -> ((D -> G) -> (B -> C)) by classical reasoning
 QED
-1. |- ((~C -> B) & ~~~B) -> ~~C  by classical result
+1. |- (A -> B) -> (~B -> ~A) by classical reasoning
+QED
+1. |- ((A v B) -> C) -> ((A -> C) & (B -> C))          by classical reasoning
+QED
+1. |- ((~C -> B) & ~~~B) -> ~~C  by classical reasoning
 QED
 
 

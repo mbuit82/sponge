@@ -187,37 +187,47 @@ compileG4 seqPf@(SequentProof seqpfc rl subseqpfs) =
 g4TheoremSearch :: G4Logic -> Sentence -> SequentProof
 g4TheoremSearch g4Logic sent = g4ProofSearch g4Logic (Sequent Set.empty (Set.fromList [sent]))
 
-proofSearch :: G4Logic -> Sentence -> Maybe ProofTree
-proofSearch g4Logic sent =
-    let search = g4TheoremSearch g4Logic sent in
+axProofSearch :: G4Logic -> Sequent -> Maybe ProofTree
+axProofSearch g4Logic seq =
+    let search = g4ProofSearch g4Logic seq in
     if checkSeqProof search == True
         then Just (compileG4 search)
         else Nothing
 
-iProofSearch :: Sentence -> Maybe ProofTree
-iProofSearch = proofSearch g4ip
+iProofSearch :: ProofTree -> Maybe ProofTree
+iProofSearch pft@(ProofTree pfc pfj spfs) =
+    let ant = Set.fromList (map pfContent spfs) in
+    let axSearch = axProofSearch g4ip (Sequent ant (Set.singleton pfc)) in
+    case axSearch of
+        Nothing -> Nothing
+        Just asPf -> Just (composeDerivations (mkSentSubsts spfs) asPf)
+    
+    
 
-cProofSearch :: Sentence -> ProofTree
-cProofSearch sent = 
-    case iProofSearch sent of
+cProofSearch :: ProofTree -> ProofTree
+cProofSearch pft@(ProofTree pfc pfj spfs) = 
+    case iProofSearch pft of
         Just pf -> pf
         Nothing -> 
-            case iProofSearch (OpNode negOp [OpNode negOp [sent]]) of
-                Nothing -> error ("seems " ++ show sent ++ " is not a classical theorem")
-                Just dnSearch -> 
-                    ProofTree (sent) "Modus Ponens"
-                        [dnSearch,
-                        ProofTree (applySubst [("P", sent)] (axiomContent dne)) "DNE" []]
+            let classicalStatement = makeChain cond (map pfContent spfs) pfc in
+            let doubleNeg = (OpNode negOp [OpNode negOp [classicalStatement]]) in
+            case iProofSearch (ProofTree doubleNeg "DUMMY FOR ISEARCH" []) of
+                Nothing -> error ("seems " ++ show classicalStatement ++ " is not a classical theorem")
+                Just dnSearch ->
+                    let classResPf = ProofTree (classicalStatement) "Modus Ponens"
+                            [dnSearch,
+                            ProofTree (applySubst [("P", classicalStatement)] (axiomContent dne)) "DNE" []] in
+                    applyPfs classResPf spfs
 
 useProofSearch' :: ProofTree -> ProofTree
-useProofSearch' pfTree@(ProofTree pfc pfj _) =
+useProofSearch' pft@(ProofTree pfc pfj _) =
     case pfj of
-        "classical result" -> cProofSearch pfc
-        "intuitionistic result" -> 
-            case iProofSearch pfc of
+        "classical reasoning" -> cProofSearch pft
+        "intuitionistic reasoning" -> 
+            case iProofSearch pft of
                 Nothing -> error ("seems " ++ show pfc ++ " is not an intuitionistic theorem")
                 Just pf -> pf
-        _ -> pfTree
+        _ -> pft
 
 useProofSearch :: ProofTree -> ProofTree
 useProofSearch = applyOverTree useProofSearch'
