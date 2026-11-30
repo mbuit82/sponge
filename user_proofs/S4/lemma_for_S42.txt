@@ -3,9 +3,9 @@ Theorem: |- MLP -> (LMQ -> M(P & Q))
 Proof
 1. |- MLP -> (LMQ -> M(MQ & LP))    by citing diamond_box_and (from K)
 2. |- MQ -> (LP -> M(P & Q))        by citing diamond_box_and (from K)
-3. |- (MQ & LP) -> M(P & Q)         by applying uncurrying (from minimal): 2
+3. |- (MQ & LP) -> M(P & Q)         by classical reasoning: 2
 4. |- M(MQ & LP) -> MM(P & Q)       by K reasoning: 3
 5. |- MM(P & Q) -> M(P & Q)         by citing fouraxiom_dual (from S4)
-6. |- M(MQ & LP) -> M(P & Q)        by applying hypothetical_syllogism (from minimal): 4 5
+6. |- M(MQ & LP) -> M(P & Q)        by classical reasoning: 4 5
 7. |- MLP -> (LMQ -> M(P & Q))      by strengthening: 6 1
 QED

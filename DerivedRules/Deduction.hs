@@ -160,15 +160,3 @@ normalize :: ProofTree -> ProofTree
 normalize pft =
     let normed = applyOverTree normalize' pft in
     if pft == normed then pft else normalize normed
-
-normalizeNew' :: ProofTree -> ProofTree
-normalizeNew' pft@(ProofTree q "Modus Ponens" [pPf, ProofTree pq "Deduction Lemma" [spf]]) =
-    case pfContent pPf of
-        Atom a -> composeDerivations (mkSentSubsts [pPf]) spf
-        OpNode op args
-            | op == box -> pft
-            | otherwise -> composeDerivations (mkSentSubsts [pPf]) spf 
-normalizeNew' pft = pft
-
-normalizeNew :: ProofTree -> ProofTree
-normalizeNew pft = applyOverTree normalizeNew' pft

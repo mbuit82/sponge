@@ -10,15 +10,15 @@ Proof
 5. |- LP -> LLP                                     by 4 Axiom
 6. |- MLP -> MLLP                                   by K reasoning: 5
 7. |- MLLP -> LMLP                                  by Convergence Axiom
-8. |- MLP -> LMLP                                   by hypothetical_syllogism (from minimal): 6 7
+8. |- MLP -> LMLP                                   by classical reasoning: 6 7
 9. |- ML(LP -> LQ) -> (MLP -> MLQ)                  by weakening: 8 4
 
 10. |- L(P -> Q) -> (LP -> LQ)                      by K Axiom
 11. |- LL(P -> Q) -> L(LP -> LQ)                    by K reasoning: 10
 12. |- L(P -> Q) -> LL(P -> Q)                      by 4 Axiom
-13. |- L(P -> Q) -> L(LP -> LQ)                     by hypothetical_syllogism (from minimal): 12 11
+13. |- L(P -> Q) -> L(LP -> LQ)                     by classical reasoning: 12 11
 14. |- ML(P -> Q) -> ML(LP -> LQ)                   by K reasoning: 13
-15. |- ML(P -> Q) -> (MLP -> MLQ)                   by hypothetical_syllogism (from minimal): 14 9
+15. |- ML(P -> Q) -> (MLP -> MLQ)                   by classical reasoning: 14 9
 QED
 
 think this proof has a pretty good show of what sponge can do now

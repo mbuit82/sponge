@@ -6,7 +6,7 @@ Proof
 1. |- MP -> LMMP   by B Axiom
 2. |- MMP -> MP    by citing fouraxiom_dual (from S4)
 3. |- LMMP -> LMP  by K reasoning: 2
-4. |- MP -> LMP    by applying hypothetical_syllogism (from minimal): 1 3
+4. |- MP -> LMP    by classical reasoning: 1 3
 
 
 QED
