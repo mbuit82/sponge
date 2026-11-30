@@ -101,7 +101,7 @@ parseIP :: String -> Maybe Sentence
 parseIP str = 
     if (all isSpace str)
         then Nothing
-        else Just (parse [andOp, orOp, cond, negOp, box] [diamond] str)
+        else Just (parse [andOp, orOp, cond, negOp, box] [diamond, bicond] str)
 
 checkPairsCohere :: (String, Sentence) -> (String, Sentence) -> Bool
 checkPairsCohere (a1, s1) (a2, s2) = not (a1 == a2 && s1 /= s2)

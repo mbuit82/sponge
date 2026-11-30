@@ -7,7 +7,10 @@ import DerivedRules.UseDerivedRules
 import DerivedRules.ProofSearch.Sequents
 import Parse.Sentences
 import DerivedRules.ProofSearch.G4Compiler
+import DerivedRules.ProofSearch.Sequents
+import DerivedRules.Utils
 
+import Data.Maybe
 import qualified Data.Set as Set
 
 g4StrPS :: G4Logic -> String -> SequentProof
@@ -23,13 +26,69 @@ t = g4ThmStrPS g4ip
 c :: SequentProof -> IO ()
 c seqpf = mapM_ print (proofTreeToLines (compileG4 seqpf))
 
+ts :: String -> SequentProof
+ts = g4ProofSearch g4ip . parseSequent
+
+cts :: String -> IO ()
+cts = c . ts
+
+
+-- andLCase x eqPf@(ProofTree eqpfc _ eqspfs) =
+--     let subst = ("X", x) : getSubstWithFail (parse [] [bicond] "A <> B") eqpfc in
+--     let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
+--     let asPf = fromJust (axProofSearch g4ip (parseSequent "A <> B => (X & A) <> (X & B)")) in
+--     composeDerivations (mkSentSubsts eqspfs) asPf
+
+-- andRCase x eqPf@(ProofTree eqpfc _ eqspfs) =
+--     let subst = ("X", x) : getSubstWithFail (parse [] [bicond] "A <> B") eqpfc in
+--     let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
+--     let asPf = fromJust (axProofSearch g4ip (parseSequent "A <> B => (A & X) <> (B &)")) in
+--     composeDerivations (mkSentSubsts eqspfs) asPf
+
+
+lazyIndCase :: Substitution -> String -> ProofTree -> ProofTree
+lazyIndCase subst indCaseStr eqPf@(ProofTree eqpfc _ eqspfs) = 
+    let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
+    let asPf = fromJust (axProofSearch g4ip (parseSequent ("A <> B => " ++ indCaseStr))) in
+    composeDerivations (mkSentSubsts eqspfs) asPf
+
+lazyBinOpCase :: Sentence -> String -> ProofTree -> ProofTree
+lazyBinOpCase x indCaseStr eqPf@(ProofTree eqpfc _ eqspfs) =
+    let subst = ("X", x) : getSubstWithFail (parse [] [bicond] "A <> B") eqpfc in
+    lazyIndCase subst indCaseStr eqPf
+
+negCase :: ProofTree -> ProofTree
+negCase eqPf@(ProofTree eqpfc _ eqspfs) = 
+    lazyIndCase (getSubstWithFail (parse [] [bicond] "A <> B") eqpfc) "~A <> ~B" eqPf
+
+
+
+
+-- andLCase :: Sentence -> ProofTree -> ProofTree
+-- andLCase = lazyIndCase "(X & A) <> (X & B)"
+-- andRCase :: Sentence -> ProofTree -> ProofTree
+-- andRCase = lazyIndCase "(A & X) <> (B & X)"
+-- orLCase :: Sentence -> ProofTree -> ProofTree
+-- orLCase = lazyIndCase "(X v A) <> (X v B)"
+-- orRCase :: Sentence -> ProofTree -> ProofTree
+-- orRCase = lazyIndCase "(A v X) <> (B v X)"
+-- condLCase :: Sentence -> ProofTree -> ProofTree
+-- condLCase = lazyIndCase "(X -> A) <> (X -> B)"
+-- condRCase :: Sentence -> ProofTree -> ProofTree
+-- condRCase = lazyIndCase "(A -> X) <> (B -> X)"
+-- negCase :: ProofTree -> ProofTree
+-- negCase = 
+
+
+
+
 g4Test :: G4Logic -> String -> Bool
 g4Test g4Logic = checkSeqProof . (g4ThmStrPS g4Logic)
 
 -- depends on checkProof which I think was faulty
 testG4AndCompiler :: String -> IO Bool
 testG4AndCompiler str = do
-    let compiledProof = cProofSearch (parse [andOp, orOp, negOp, cond] [] str)
+    let compiledProof = cProofSearch (ProofTree (parse [andOp, orOp, negOp, cond] [] str) "DUMMY" [])
     unfolded <- useEverythingButDeduction "classical" compiledProof 
     pure (checkProof (getLogic "classical") unfolded)
 

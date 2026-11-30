@@ -1,6 +1,6 @@
 #include "../../../datalog_engines/classical.dl"
 
-Goal($Conditional($Conditional($Atom("A"), $Atom("B")), $Conditional($Not($Atom("B")), $Not($Atom("A"))))).
+Goal($Conditional($Conditional($Atom("A"), $Atom("B")), $Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("C"))))).
 
 Line(1, $Conditional($Conditional($Conditional($Atom("A"), $Atom("B")), $Conditional($Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("B"))), $Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("C"))))), $Conditional($Conditional($Conditional($Atom("A"), $Atom("B")), $Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("B")))), $Conditional($Conditional($Atom("A"), $Atom("B")), $Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("C")))))), "Frege", 0, 0).
 Line(2, $Conditional($Conditional($Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("B"))), $Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("C")))), $Conditional($Conditional($Atom("A"), $Atom("B")), $Conditional($Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("B"))), $Conditional($Conditional($Atom("B"), $Atom("C")), $Conditional($Atom("A"), $Atom("C")))))), "Simp", 0, 0).

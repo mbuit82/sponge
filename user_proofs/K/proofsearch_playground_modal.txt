@@ -5,7 +5,7 @@ Proof
 1. |- P -> (LP -> (P & LP))                 by And Intro
 2. |- (P & LP) -> P                         by And Elim L
 3. |- L(P & LP) -> LP                       by K reasoning: 2
-4. |- P -> (L(P & LP) -> (P & LP))          by classical reasoning: 3 1
+4. |- P -> (L(P & LP) -> (P & LP))          by weakening: 3 1
 QED
 
 

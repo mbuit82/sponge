@@ -1,4 +1,4 @@
-Theorem: |- (A -> B) -> (~B -> ~A)
+Theorem: |- (A -> B) -> ((B -> C) -> (A -> C))
 
 
 Proof

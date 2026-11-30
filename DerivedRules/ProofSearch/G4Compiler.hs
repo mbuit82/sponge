@@ -195,7 +195,7 @@ axProofSearch g4Logic seq =
         else Nothing
 
 iProofSearch :: ProofTree -> Maybe ProofTree
-iProofSearch pft@(ProofTree pfc pfj spfs) =
+iProofSearch pft@(ProofTree pfc _ spfs) =
     let ant = Set.fromList (map pfContent spfs) in
     let axSearch = axProofSearch g4ip (Sequent ant (Set.singleton pfc)) in
     case axSearch of
@@ -205,7 +205,7 @@ iProofSearch pft@(ProofTree pfc pfj spfs) =
     
 
 cProofSearch :: ProofTree -> ProofTree
-cProofSearch pft@(ProofTree pfc pfj spfs) = 
+cProofSearch pft@(ProofTree pfc _ spfs) = 
     case iProofSearch pft of
         Just pf -> pf
         Nothing -> 
