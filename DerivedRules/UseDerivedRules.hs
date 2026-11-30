@@ -53,7 +53,7 @@ getHaskellProof :: String -> String -> IO (Sentence, ProofTree)
 getHaskellProof logicName proofName = do
     (goal, pf) <- getHaskellProofWithoutDeduction logicName proofName
     let afterNormalizing = normalize pf
-    let afterEliminatingDeduction = eliminateDeduction afterNormalizing
+    let afterEliminatingDeduction = eliminateObjectDeduction afterNormalizing
     pure (goal, afterEliminatingDeduction)
 
 -- not quite what you want bc don't u avoid repetitions here

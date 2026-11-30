@@ -131,20 +131,20 @@ useDeduction' hyp pfTree@(ProofTree pfc pfj spfs) =
 useDeduction :: Sentence -> ProofTree -> ProofTree
 useDeduction hyp = applyOverTree (useDeduction' hyp)
 
-eliminateDeduction' :: ProofTree -> ProofTree
-eliminateDeduction' (ProofTree pfc "Deduction Lemma" [spf]) =
+eliminateObjectDeduction' :: ProofTree -> ProofTree
+eliminateObjectDeduction' (ProofTree pfc "Deduction Lemma" [spf]) =
     let [dArg] = getNEmbeddedAntecedents cond 1 pfc in
     let deducted = (useDeduction dArg spf) in
     if deducted == spf -- happens if you never use the assumption
         -- only happens in compiler, contrapositive backwards
         then axiomCaseDerivedRule dArg deducted
         else deducted
-eliminateDeduction' (ProofTree pfc "Deduction Lemma" spfs) =
+eliminateObjectDeduction' (ProofTree pfc "Deduction Lemma" spfs) =
     error ("deduction should have one arg but has two: " ++ show spfs)
-eliminateDeduction' pft = pft
+eliminateObjectDeduction' pft = pft
 
-eliminateDeduction :: ProofTree -> ProofTree
-eliminateDeduction = applyOverTree eliminateDeduction'
+eliminateObjectDeduction :: ProofTree -> ProofTree
+eliminateObjectDeduction = applyOverTree eliminateObjectDeduction'
 
 normalize' :: ProofTree -> ProofTree
 normalize' pft@(ProofTree q "Modus Ponens" [pPf, ProofTree pq "Deduction Lemma" [spf]]) =
