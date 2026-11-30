@@ -12,10 +12,10 @@ Proof
 5. |- LP -> L(L(P & LP) -> (P & LP))        by K reasoning: 4
 6. |- L(L(P & LP) -> (P & LP)) -> L(P & LP) by GL Axiom
 7. |- LP -> L(P & LP)                       by classical reasoning: 5 6
-QED
 8. |- (P & LP) -> LP                        by And Elim R
 9. |- L(P & LP) -> LLP                      by K reasoning: 8
-10. |- LP -> LLP                            by classical reasoning: 7 9
+10. |- LP -> LLP                            by hypothetical_syllogism (from minimal): 7 9
+QED
 (everything after QED is ignored)
 
 Very weird bug: any two of the three classical reasoning steps (weakening, hypsyll, and hypsyll) can be classical reasoning, but not all 3
