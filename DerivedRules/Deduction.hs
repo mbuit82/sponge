@@ -138,8 +138,12 @@ eliminateDeduction :: ProofTree -> ProofTree
 eliminateDeduction = applyOverTree eliminateDeduction'
 
 normalize' :: ProofTree -> ProofTree
-normalize' (ProofTree q "Modus Ponens" [pPf, ProofTree pq "Deduction Lemma" [spf]]) =
-    composeDerivations (mkSentSubsts [pPf]) spf -- spf should be a proof of q. so we are good
+normalize' pft@(ProofTree q "Modus Ponens" [pPf, ProofTree pq "Deduction Lemma" [spf]]) =
+    case pfContent pPf of 
+        Atom a -> composeDerivations (mkSentSubsts [pPf]) spf
+        OpNode op args
+            | op == box -> pft
+            | otherwise -> composeDerivations (mkSentSubsts [pPf]) spf 
 normalize' pft = pft
 
 -- inefficient
@@ -148,6 +152,6 @@ normalize' pft = pft
 -- since it's basically a stripped down version of ND
 -- so endless looping does not happen
 normalize :: ProofTree -> ProofTree
-normalize pft =
+normalize pft = 
     let normed = applyOverTree normalize' pft in
     if pft == normed then pft else normalize normed

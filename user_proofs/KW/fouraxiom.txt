@@ -14,8 +14,14 @@ Proof
 7. |- LP -> L(P & LP)                       by classical reasoning: 5 6
 8. |- (P & LP) -> LP                        by And Elim R
 9. |- L(P & LP) -> LLP                      by K reasoning: 8
-10. |- LP -> LLP                            by hypothetical_syllogism (from minimal): 7 9
+10. |- LP -> LLP                            by classical reasoning: 7 9
 QED
+10. 
+10. |- (LP -> L(P & LP)) -> ((L(P & LP) -> LLP) -> (LP -> LLP)) by classical reasoning
+11. |- (L(P & LP) -> LLP) -> (LP -> LLP) by Modus Ponens: 7 10
+12. 
 (everything after QED is ignored)
 
-Very weird bug: any two of the three classical reasoning steps (weakening, hypsyll, and hypsyll) can be classical reasoning, but not all 3
+- Very weird bug: any two of the three classical reasoning steps (weakening, hypsyll, and hypsyll) can be classical reasoning, but not all 3
+- It's something wrong with the normalization function
+- there are cases where normalizing with the main operator 
