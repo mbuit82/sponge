@@ -116,10 +116,6 @@ negR :: SequentRule
 negR = mkSequentRule "R~"
     ["Gamma, A => NotA"]
     "Gamma => ~A"
--- negRLoop :: SequentRule
--- negRLoop = mkSequentRule "R~"
---     ["Gamma, A => ~A"]
---     "Gamma => ~A"
 negL1 :: SequentRule
 negL1 = mkSequentRule "L~1" 
     []
@@ -168,7 +164,6 @@ iNoninvertibleRules = mNoninvertibleRules ++ [negL4, negL5, arrowL5]
 data G4Logic = G4Logic {
     invertibleRules :: [SequentRule], 
     noninvertibleRules :: [SequentRule]}
--- order of application should be invertible, then loop, then noninvertible. 
 
 g4mp :: G4Logic
 g4mp = G4Logic mInvertibleRules mNoninvertibleRules
@@ -252,12 +247,6 @@ tryInvertibleRules (rl:rls) seq = case useRule rl seq of
 
 invertibleStep :: G4Logic -> Sequent -> Maybe (SequentRule, [Sequent])
 invertibleStep g4Logic = tryInvertibleRules (invertibleRules g4Logic)
-
--- tryLoopRule :: G4Logic -> SequentRule -> Sequent -> Maybe (SequentRule, [Sequent])
--- tryLoopRule g4Logic rl seq =
---     -- try the rule. 
---     -- if for the result of trying the rule, everything in the original sequent (ant, succ) is in the new (ant, succ), then Nothing
---     -- else use it
 
 tryNoninvertRule :: G4Logic -> SequentRule -> Sequent -> Maybe SequentProof
 tryNoninvertRule g4Logic rl seq = case useRule rl seq of
