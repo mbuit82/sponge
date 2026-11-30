@@ -85,17 +85,20 @@ axiomsDict logic = Map.fromList (map (\a -> (axiomName a, a)) (axioms logic))
 -- also inefficient with checking every node. In theory, if you have an efficient proof, should not matter
 -- particularly, if you've already derived an assumption, it will be less efficient
 composeDerivations :: [(Sentence, ProofTree)] -> ProofTree -> ProofTree
-composeDerivations pairs (ProofTree pfc pfj spfs) =
-    case (Map.lookup pfc (Map.fromList pairs)) of
-        Nothing -> ProofTree pfc pfj (map (composeDerivations pairs) spfs)
-        Just newDerivation -> newDerivation
+-- composeDerivations pairs (ProofTree pfc pfj spfs) =
+--     if pfj == "Assumption"
+--         then case (Map.lookup pfc (Map.fromList pairs)) of
+--             Just newDerivation -> newDerivation
+--             Nothing -> ProofTree pfc pfj (map (composeDerivations pairs) spfs)
+--         else ProofTree pfc pfj (map (composeDerivations pairs) spfs)
 -- -- OLD. more efficient. Changed to make good for Sequents.hs
--- derivationComposition pairs pft@(ProofTree pfc "Assumption" spfs) =
---     case (Map.lookup pfc (Map.fromList pairs)) of
---         Nothing -> pft
---         Just newDerivation -> newDerivation
--- derivationComposition pairs (ProofTree pfc pfj spfs) =
---     ProofTree pfc pfj (map (derivationComposition pairs) spfs)
+-- -- changed back because above was bug... but Sequents.hs still seems to work? Oh well
+composeDerivations pairs pft@(ProofTree pfc "Assumption" spfs) =
+    case Map.lookup pfc (Map.fromList pairs) of
+        Nothing -> pft
+        Just newDerivation -> newDerivation
+composeDerivations pairs (ProofTree pfc pfj spfs) =
+    ProofTree pfc pfj (map (composeDerivations pairs) spfs)
 
 parseIP :: String -> Maybe Sentence
 parseIP str = 

@@ -84,6 +84,12 @@ middlePCaseDerivedRule (ProofTree pfc pfj spfs) =
         p = \str -> parseWithSubst [cond] [] str subst
         [pPf, hpqPf] = spfs
 
+proofIsClosed :: ProofTree -> Bool
+proofIsClosed pft@(ProofTree _ pfj spfs) =
+    case pfj of
+        "Assumption" -> True
+        _ -> and (map proofIsClosed spfs)
+
 -- OLD deduction
 oldUseDeduction' :: Sentence -> ProofTree -> ProofTree
 oldUseDeduction' hyp pfTree@(ProofTree pfc pfj spfs) =
@@ -117,6 +123,9 @@ useDeduction' hyp pfTree@(ProofTree pfc pfj spfs) =
         "Assumption" -> if pfContent pfTree == hyp
                             then hypCaseDerivedRule pfTree
                             else pfTree
+        "Necessitation" -> if proofIsClosed pfTree
+                            then pfTree
+                            else error "bad case"
         _ -> pfTree
 
 useDeduction :: Sentence -> ProofTree -> ProofTree
@@ -127,7 +136,7 @@ eliminateDeduction' (ProofTree pfc "Deduction Lemma" [spf]) =
     let [dArg] = getNEmbeddedAntecedents cond 1 pfc in
     let deducted = (useDeduction dArg spf) in
     if deducted == spf -- happens if you never use the assumption
-        -- only happens in compiler, contrapositive
+        -- only happens in compiler, contrapositive backwards
         then axiomCaseDerivedRule dArg deducted
         else deducted
 eliminateDeduction' (ProofTree pfc "Deduction Lemma" spfs) =
@@ -140,11 +149,6 @@ eliminateDeduction = applyOverTree eliminateDeduction'
 normalize' :: ProofTree -> ProofTree
 normalize' pft@(ProofTree q "Modus Ponens" [pPf, ProofTree pq "Deduction Lemma" [spf]]) =
     composeDerivations (mkSentSubsts [pPf]) spf
-    -- case pfContent pPf of 
-    --     Atom a -> composeDerivations (mkSentSubsts [pPf]) spf
-    --     OpNode op args
-    --         | op == box -> pft
-    --         | otherwise -> composeDerivations (mkSentSubsts [pPf]) spf 
 normalize' pft = pft
 
 -- inefficient
@@ -153,6 +157,18 @@ normalize' pft = pft
 -- since it's basically a stripped down version of ND
 -- so endless looping does not happen
 normalize :: ProofTree -> ProofTree
-normalize pft = applyOverTree normalize' pft
-    -- let normed = applyOverTree normalize' pft in
-    -- if pft == normed then pft else normalize normed
+normalize pft =
+    let normed = applyOverTree normalize' pft in
+    if pft == normed then pft else normalize normed
+
+normalizeNew' :: ProofTree -> ProofTree
+normalizeNew' pft@(ProofTree q "Modus Ponens" [pPf, ProofTree pq "Deduction Lemma" [spf]]) =
+    case pfContent pPf of
+        Atom a -> composeDerivations (mkSentSubsts [pPf]) spf
+        OpNode op args
+            | op == box -> pft
+            | otherwise -> composeDerivations (mkSentSubsts [pPf]) spf 
+normalizeNew' pft = pft
+
+normalizeNew :: ProofTree -> ProofTree
+normalizeNew pft = applyOverTree normalizeNew' pft

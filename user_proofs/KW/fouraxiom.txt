@@ -5,16 +5,15 @@ Theorem: |- LP -> LLP
 
 
 Proof
-1. |- P -> (LP -> (P & LP))                 by And Intro
-2. |- (P & LP) -> P                         by And Elim L
-3. |- L(P & LP) -> LP                       by K reasoning: 2
-4. |- P -> (L(P & LP) -> (P & LP))          by classical reasoning: 3 1
-5. |- LP -> L(L(P & LP) -> (P & LP))        by K reasoning: 4
-6. |- L(L(P & LP) -> (P & LP)) -> L(P & LP) by GL Axiom
-7. |- LP -> L(P & LP)                       by classical reasoning: 5 6
-8. |- (P & LP) -> LP                        by And Elim R
-9. |- L(P & LP) -> LLP                      by K reasoning: 8
-10. |- LP -> LLP                            by classical reasoning: 7 9
+1. |- (P & LP) -> P                         by And Elim L
+2. |- L(P & LP) -> LP                       by K reasoning: 1
+3. |- P -> (L(P & LP) -> (P & LP))          by classical reasoning: 2
+4. |- LP -> L(L(P & LP) -> (P & LP))        by K reasoning: 3
+5. |- L(L(P & LP) -> (P & LP)) -> L(P & LP) by GL Axiom
+6. |- LP -> L(P & LP)                       by classical reasoning: 4 5
+7. |- (P & LP) -> LP                        by And Elim R
+8. |- L(P & LP) -> LLP                      by K reasoning: 7
+9. |- LP -> LLP                             by classical reasoning: 6 8
 QED
 10. 
 10. |- (LP -> L(P & LP)) -> ((L(P & LP) -> LLP) -> (LP -> LLP)) by classical reasoning
@@ -24,4 +23,5 @@ QED
 
 - Very weird bug: any two of the three classical reasoning steps (weakening, hypsyll, and hypsyll) can be classical reasoning, but not all 3
 - It's something wrong with the normalization function
-- there are cases where normalizing with the main operator 
+- there are cases where normalizing with the main operator being box leads to error in normalization
+- seems that it is not related to the fact some modal proofs benefit from multiple normalization passes
