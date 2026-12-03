@@ -1,7 +1,9 @@
-Theorem: |- (A -> B) -> ((B -> C) -> (A -> C))
+Theorem: |- (A & B) <> (A & B)
 
 
 Proof
+1. |- (A & B) <> (A & B) by classical reasoning
+QED
 1. |- (A -> B) -> ((B -> C) -> (A -> C)) by classical reasoning
 QED
 1. |- (A -> B) -> (~B -> ~A) by classical reasoning

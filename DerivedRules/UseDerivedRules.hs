@@ -11,6 +11,7 @@ import DerivedRules.ImplicationalFragment
 import DerivedRules.KReasoning
 import DerivedRules.Deduction
 import DerivedRules.ProofSearch.G4Compiler
+import DerivedRules.ProofSearch.EqSubst
 
 import Data.Maybe
 import Data.List
@@ -37,7 +38,8 @@ useDerivedRules = applyOverTree (useDerivedRules' derivedRules)
 
 useEverythingButDeduction :: String -> ProofTree -> IO ProofTree
 useEverythingButDeduction logicName userProof = do
-    let afterProofSearch = useProofSearch userProof
+    let afterEqSubst = useSubst userProof
+    let afterProofSearch = useProofSearch afterEqSubst
     let afterDerivedRules = useDerivedRules afterProofSearch -- this way, derived rules can use cited thms
     let afterCitingAxioms = useCitedAxioms (getLogic logicName) afterDerivedRules
     useCitedTheorems afterCitingAxioms

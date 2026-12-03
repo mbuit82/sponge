@@ -3,24 +3,41 @@ Theorem: |- ML(P -> Q) -> (MLP -> MLQ)
 
 Proof
 1. |- ML(LP -> LQ) -> (LMLP -> M((LP -> LQ) & LP))  by citing lemma_for_S42 (from S4)
-2. |- ((LP -> LQ) & LP) -> LQ                       by classical reasoning
-3. |- M((LP -> LQ) & LP) -> MLQ                     by K reasoning: 2
-4. |- ML(LP -> LQ) -> (LMLP -> MLQ)                 by strengthening: 3 1
+2. |- ML(LP -> LQ) -> (LMLP -> MLQ)                 by Substitution: 1
 
+3. |- MLLP -> LMLP                                  by Convergence Axiom
+4. |- ML(LP -> LQ) -> (MLLP -> MLQ)                 by Substitution: 2 3
 5. |- LP -> LLP                                     by 4 Axiom
-6. |- MLP -> MLLP                                   by K reasoning: 5
-7. |- MLLP -> LMLP                                  by Convergence Axiom
-8. |- MLP -> LMLP                                   by classical reasoning: 6 7
-9. |- ML(LP -> LQ) -> (MLP -> MLQ)                  by weakening: 8 4
+6. |- ML(LP -> LQ) -> (MLP -> MLQ)                  by Substitution: 4 5
 
-10. |- L(P -> Q) -> (LP -> LQ)                      by K Axiom
-11. |- LL(P -> Q) -> L(LP -> LQ)                    by K reasoning: 10
-12. |- L(P -> Q) -> LL(P -> Q)                      by 4 Axiom
-13. |- L(P -> Q) -> L(LP -> LQ)                     by classical reasoning: 12 11
-14. |- ML(P -> Q) -> ML(LP -> LQ)                   by K reasoning: 13
-15. |- ML(P -> Q) -> (MLP -> MLQ)                   by classical reasoning: 14 9
+7. |- L(P -> Q) -> (LP -> LQ)                       by K Axiom
+8. |- LL(P -> Q) -> L(LP -> LQ)                     by K reasoning: 7
+9. |- L(P -> Q) -> LL(P -> Q)                       by 4 Axiom
+10. |- L(P -> Q) -> L(LP -> LQ)                     by classical reasoning: 9 8
+11. |- ML(P -> Q) -> (MLP -> MLQ)                   by Substitution: 6 10
 QED
 
 think this proof has a pretty good show of what sponge can do now
 note you don't actually need to say "applying" or "citing"
 and we have proof search on modal sentences (for minimal reults)! (will extend to classical soon)
+
+
+
+This results in a shorter datalog proof
+1. |- ML(LP -> LQ) -> (LMLP -> M((LP -> LQ) & LP))  by citing lemma_for_S42 (from S4)
+2. |- ML(LP -> LQ) -> (LMLP -> MLQ)                 by Substitution: 1
+
+3. |- LP -> LLP                                     by 4 Axiom
+4. |- MLP -> MLLP                                   by K reasoning: 3
+5. |- MLLP -> LMLP                                  by Convergence Axiom
+6. |- MLP -> LMLP                                   by classical reasoning: 4 5
+7. |- ML(LP -> LQ) -> (MLP -> MLQ)                  by weakening: 6 2
+IGNORE if you add the ability to do substitutions, you basically get rid of the need for the K reasoning derived rule
+
+8. |- L(P -> Q) -> (LP -> LQ)                       by K Axiom
+9. |- LL(P -> Q) -> L(LP -> LQ)                     by K reasoning: 8
+10. |- L(P -> Q) -> LL(P -> Q)                      by 4 Axiom
+11. |- L(P -> Q) -> L(LP -> LQ)                     by classical reasoning: 10 9
+12. |- ML(P -> Q) -> ML(LP -> LQ)                   by K reasoning: 11
+13. |- ML(P -> Q) -> (MLP -> MLQ)                   by classical reasoning: 12 7
+QED

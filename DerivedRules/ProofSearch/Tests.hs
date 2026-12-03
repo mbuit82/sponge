@@ -42,8 +42,55 @@ cts = c . ts
 -- andRCase x eqPf@(ProofTree eqpfc _ eqspfs) =
 --     let subst = ("X", x) : getSubstWithFail (parse [] [bicond] "A <> B") eqpfc in
 --     let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
---     let asPf = fromJust (axProofSearch g4ip (parseSequent "A <> B => (A & X) <> (B &)")) in
+--     let asPf = fromJust (axProofSearch g4ip (parseSequent "A <> B => (A & X) <> (B & X)")) in
 --     composeDerivations (mkSentSubsts eqspfs) asPf
+
+
+-- -- not quite it either
+-- genCase :: ProofTree -> ProofTree
+-- genCase pft@(ProofTree pfc _ sEqPfs) =
+--     let seq = Sequent (Set.fromList (map pfContent sEqPfs)) (Set.singleton pfc) in
+--     let asPf = case axProofSearch g4ip seq of
+--                 Nothing -> error "equivalence proof failed"
+--                 Just pf -> pf in
+--     composeDerivations (mkSentSubsts sEqPfs) asPf
+--     -- let subst = concatMap (getSubstWithFail (parse [] [bicond] "A1 <> A2") . pfContent) subEqPfs in
+    
+    -- -- let substL = getSubstWithFail (parse [] [bicond] "A1 <> A2") (pfContent eqLPf) in
+    -- -- let substR = getSubstWithFail (parse [] [bicond] "B1 <> B2") (pfContent eqRPf) in
+    -- let subst = substL ++ substR in
+    -- -- let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
+    -- let schemaSeq = parseSequent (rOp binOpSymbol "A1 <> A2, B1 <> B2 => (A1 * B1) <> (A2 * B2)") in
+    -- let seq = instantiateSequent Set.empty subst seq in
+    -- let asPf = case axProofSearch g4ip seq of
+    --             Nothing -> error "equivalence proof failed"
+    --             Just pf -> pf in
+    -- composeDerivations (mkSentSubsts [eqLPf, eqRPf]) asPf
+
+rOp :: String -> String -> String
+rOp binOpSymbol [] = []
+rOp binOpSymbol (x:xs) =
+    case x of
+        '*' -> binOpSymbol ++ (rOp binOpSymbol xs)
+        _ -> x : (rOp binOpSymbol xs)
+
+binGenCase :: String -> ProofTree -> ProofTree -> ProofTree
+binGenCase binOpSymbol eqLPf eqRPf =
+    let substL = getSubstWithFail (parse [] [bicond] "A1 <> A2") (pfContent eqLPf) in
+    let substR = getSubstWithFail (parse [] [bicond] "B1 <> B2") (pfContent eqRPf) in
+    let subst = substL ++ substR in
+    -- let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
+    let schemaSeq = parseSequent (rOp binOpSymbol "A1 <> A2, B1 <> B2 => (A1 * B1) <> (A2 * B2)") in
+    let seq = instantiateSequent Set.empty subst seq in
+    let asPf = case axProofSearch g4ip seq of
+                Nothing -> error "equivalence proof failed"
+                Just pf -> pf in
+    composeDerivations (mkSentSubsts [eqLPf, eqRPf]) asPf
+
+andGenCase :: ProofTree -> ProofTree -> ProofTree
+andGenCase = binGenCase "&"
+    
+    -- let asPf = fromJust (axProofSearch g4ip (parseSequent "A <> B => (A & X) <> (B &)")) in
 
 
 lazyIndCase :: Substitution -> String -> ProofTree -> ProofTree
@@ -52,30 +99,66 @@ lazyIndCase subst indCaseStr eqPf@(ProofTree eqpfc _ eqspfs) =
     let asPf = fromJust (axProofSearch g4ip (parseSequent ("A <> B => " ++ indCaseStr))) in
     composeDerivations (mkSentSubsts eqspfs) asPf
 
-lazyBinOpCase :: Sentence -> String -> ProofTree -> ProofTree
-lazyBinOpCase x indCaseStr eqPf@(ProofTree eqpfc _ eqspfs) =
+lazyBinOpCase :: String -> Sentence -> ProofTree -> ProofTree
+lazyBinOpCase indCaseStr x eqPf@(ProofTree eqpfc _ eqspfs) =
     let subst = ("X", x) : getSubstWithFail (parse [] [bicond] "A <> B") eqpfc in
     lazyIndCase subst indCaseStr eqPf
 
 negCase :: ProofTree -> ProofTree
-negCase eqPf@(ProofTree eqpfc _ eqspfs) = 
+negCase eqPf@(ProofTree eqpfc _ _) = 
     lazyIndCase (getSubstWithFail (parse [] [bicond] "A <> B") eqpfc) "~A <> ~B" eqPf
 
+-- sameTopOp :: Sentence -> Sentence -> Maybe String
+-- sameTopOp (OpNode op1 [OpNode op1' [OpNode op1'' arg]]) (OpNode op2 [OpNode op2' [OpNode op2'' arg]])
+--     | op1 == op2 && op1 == negOp && op1' == op2' && op1' == box && op1'' == op2'' && op1'' == negOp =
+--         Just "Diamond"
+--     | op1 == op2 = (Just (operatorName op1))
+--     | otherwise = Nothing
+-- sameTopOp (Atom a) (Atom b) = Nothing
+-- sameTopOp (Atom a) (OpNode op2 args2) = Nothing
+-- sameTopOp (OpNode op1 args1) (Atom b) = Nothing
+-- sameTopOp (OpNode op1 args1) (OpNode op2 args2) =
+--     if op1 == op2 then (Just (operatorName op1)) else Nothing
+
+-- theThing :: Sentence -> Sentence -> ProofTree 
+-- theThing oldSent newSent 
+--     | oldSent == newSent = undefined
+--     | otherwise = case sameTopOp oldSent newSent of
+--         Nothing -> undefined -- these two sentences are presumably equivalent
+--         Just "Conditional" -> undefined
+--         Just "And" -> undefined
+--         Just "Or" -> undefined
+--         Just "Not" -> undefined
+--         Just "Box" -> undefined
+--         Just "Diamond"
+
+
+-- topLevelMatch :: Sentence -> Sentence -> Bool
+-- topLevelMatch oldSent newSent 
+--     | oldSent == newSent = True
+--     | otherwise =
+--         case oldSent of
+--             Atom a -> error "IDK"
+--             OpNode op args -> case 
 
 
 
--- andLCase :: Sentence -> ProofTree -> ProofTree
--- andLCase = lazyIndCase "(X & A) <> (X & B)"
--- andRCase :: Sentence -> ProofTree -> ProofTree
--- andRCase = lazyIndCase "(A & X) <> (B & X)"
--- orLCase :: Sentence -> ProofTree -> ProofTree
--- orLCase = lazyIndCase "(X v A) <> (X v B)"
--- orRCase :: Sentence -> ProofTree -> ProofTree
--- orRCase = lazyIndCase "(A v X) <> (B v X)"
--- condLCase :: Sentence -> ProofTree -> ProofTree
--- condLCase = lazyIndCase "(X -> A) <> (X -> B)"
--- condRCase :: Sentence -> ProofTree -> ProofTree
--- condRCase = lazyIndCase "(A -> X) <> (B -> X)"
+-- substEqs :: Sentence -> Sentence -> ProofTree
+-- substEqs oldSent newSent 
+
+
+andLCase :: Sentence -> ProofTree -> ProofTree
+andLCase = lazyBinOpCase "(X & A) <> (X & B)"
+andRCase :: Sentence -> ProofTree -> ProofTree
+andRCase = lazyBinOpCase "(A & X) <> (B & X)"
+orLCase :: Sentence -> ProofTree -> ProofTree
+orLCase = lazyBinOpCase "(X v A) <> (X v B)"
+orRCase :: Sentence -> ProofTree -> ProofTree
+orRCase = lazyBinOpCase "(A v X) <> (B v X)"
+condLCase :: Sentence -> ProofTree -> ProofTree
+condLCase = lazyBinOpCase "(X -> A) <> (X -> B)"
+condRCase :: Sentence -> ProofTree -> ProofTree
+condRCase = lazyBinOpCase "(A -> X) <> (B -> X)"
 -- negCase :: ProofTree -> ProofTree
 -- negCase = 
 

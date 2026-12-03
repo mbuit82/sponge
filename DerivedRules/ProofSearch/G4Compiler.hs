@@ -194,6 +194,14 @@ axProofSearch g4Logic seq =
         then Just (compileG4 search)
         else Nothing
 
+axProofSearchWithFail :: G4Logic -> Sequent -> ProofTree
+axProofSearchWithFail g4Logic seq =
+    let search = g4ProofSearch g4Logic seq in
+    if checkSeqProof search == True
+        then compileG4 search
+        else error ("looks like unprovable sequent: " ++ show seq)
+
+
 iProofSearch :: ProofTree -> Maybe ProofTree
 iProofSearch pft@(ProofTree pfc _ spfs) =
     let ant = Set.fromList (map pfContent spfs) in

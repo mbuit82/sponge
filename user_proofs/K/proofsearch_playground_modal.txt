@@ -1,15 +1,7 @@
-Theorem: |- P -> (L(P & LP) -> (P & LP))
+Theorem: |- LA -> ((LA -> LB) -> LB)
 
 
 Proof
-1. |- P -> (LP -> (P & LP))                 by And Intro
-2. |- (P & LP) -> P                         by And Elim L
-3. |- L(P & LP) -> LP                       by K reasoning: 2
-4. |- P -> (L(P & LP) -> (P & LP))          by weakening: 3 1
-QED
-
-
-
 1. |- LA -> ((LA -> LB) -> LB) by classical reasoning
 QED
 
