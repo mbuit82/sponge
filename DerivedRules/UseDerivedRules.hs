@@ -11,7 +11,7 @@ import DerivedRules.ImplicationalFragment
 import DerivedRules.KReasoning
 import DerivedRules.Deduction
 import DerivedRules.ProofSearch.G4Compiler
-import DerivedRules.ProofSearch.EqSubst
+import DerivedRules.ProofSearch.Subst
 
 import Data.Maybe
 import Data.List

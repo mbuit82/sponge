@@ -1,4 +1,4 @@
-module DerivedRules.ProofSearch.EqSubst where
+module DerivedRules.ProofSearch.Subst where
 
 import Core
 import Parse.Sentences
