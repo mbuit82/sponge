@@ -12,3 +12,6 @@ Proof
 8. |- ((MLP v P) -> MP) by classical reasoning: 3 7
 9. |- MLP -> LMP by Substitution: 2 8
 QED
+
+Lines 4-7 are another case where it would be nice to have K reasoning be successive current K reasoning interleaved with classical reasoning. 
+It would be basically the same derived rule as the idea you have for duals
