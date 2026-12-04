@@ -1,0 +1,31 @@
+#include "../../../datalog_engines/S4.dl"
+
+Goal($Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))).
+
+Line(1, $Conditional($Conditional($Atom("P"), $Conditional($Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))), $Not($Box($Not($Atom("P")))))), $Conditional($Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P")))))), $Conditional($Atom("P"), $Not($Box($Not($Atom("P"))))))), "Frege", 0, 0).
+Line(2, $Conditional($Conditional($Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))), $Not($Box($Not($Atom("P"))))), $Conditional($Atom("P"), $Conditional($Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))), $Not($Box($Not($Atom("P"))))))), "Simp", 0, 0).
+Line(3, $Conditional($Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P")))), $Conditional($Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))), $Not($Box($Not($Atom("P")))))), "Negation Intro", 0, 0).
+Line(4, $Conditional($Conditional($Box($Not($Atom("P"))), $Conditional($Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P")))), $Box($Not($Atom("P"))))), $Conditional($Conditional($Box($Not($Atom("P"))), $Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P"))))), $Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P")))))), "Frege", 0, 0).
+Line(5, $Conditional($Box($Not($Atom("P"))), $Conditional($Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P")))), $Box($Not($Atom("P"))))), "Simp", 0, 0).
+Line(6, $Conditional($Conditional($Box($Not($Atom("P"))), $Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P"))))), $Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P"))))), "Modus Ponens", 5, 4).
+Line(7, $Conditional($Box($Not($Atom("P"))), $Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P"))))), "Simp", 0, 0).
+Line(8, $Conditional($Box($Not($Atom("P"))), $Box($Not($Atom("P")))), "Modus Ponens", 7, 6).
+Line(9, $Conditional($Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))), $Not($Box($Not($Atom("P"))))), "Modus Ponens", 8, 3).
+Line(10, $Conditional($Atom("P"), $Conditional($Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))), $Not($Box($Not($Atom("P")))))), "Modus Ponens", 9, 2).
+Line(11, $Conditional($Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P")))))), $Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))), "Modus Ponens", 10, 1).
+Line(12, $Conditional($Conditional($Atom("P"), $Conditional($Conditional($Box($Not($Atom("P"))), $Atom("P")), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))))), $Conditional($Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Atom("P"))), $Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P")))))))), "Frege", 0, 0).
+Line(13, $Conditional($Conditional($Conditional($Box($Not($Atom("P"))), $Atom("P")), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P")))))), $Conditional($Atom("P"), $Conditional($Conditional($Box($Not($Atom("P"))), $Atom("P")), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P")))))))), "Simp", 0, 0).
+Line(14, $Conditional($Conditional($Box($Not($Atom("P"))), $Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))), $Conditional($Conditional($Box($Not($Atom("P"))), $Atom("P")), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))))), "Frege", 0, 0).
+Line(15, $Conditional($Conditional($Box($Not($Atom("P"))), $Conditional($Not($Atom("P")), $Conditional($Atom("P"), $Not($Box($Not($Atom("P"))))))), $Conditional($Conditional($Box($Not($Atom("P"))), $Not($Atom("P"))), $Conditional($Box($Not($Atom("P"))), $Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))))), "Frege", 0, 0).
+Line(16, $Conditional($Conditional($Not($Atom("P")), $Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))), $Conditional($Box($Not($Atom("P"))), $Conditional($Not($Atom("P")), $Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))))), "Simp", 0, 0).
+Line(17, $Conditional($Not($Atom("P")), $Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))), "Negation Elim", 0, 0).
+Line(18, $Conditional($Box($Not($Atom("P"))), $Conditional($Not($Atom("P")), $Conditional($Atom("P"), $Not($Box($Not($Atom("P"))))))), "Modus Ponens", 17, 16).
+Line(19, $Conditional($Conditional($Box($Not($Atom("P"))), $Not($Atom("P"))), $Conditional($Box($Not($Atom("P"))), $Conditional($Atom("P"), $Not($Box($Not($Atom("P"))))))), "Modus Ponens", 18, 15).
+Line(20, $Conditional($Box($Not($Atom("P"))), $Not($Atom("P"))), "T Axiom", 0, 0).
+Line(21, $Conditional($Box($Not($Atom("P"))), $Conditional($Atom("P"), $Not($Box($Not($Atom("P")))))), "Modus Ponens", 20, 19).
+Line(22, $Conditional($Conditional($Box($Not($Atom("P"))), $Atom("P")), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P")))))), "Modus Ponens", 21, 14).
+Line(23, $Conditional($Atom("P"), $Conditional($Conditional($Box($Not($Atom("P"))), $Atom("P")), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))))), "Modus Ponens", 22, 13).
+Line(24, $Conditional($Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Atom("P"))), $Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P"))))))), "Modus Ponens", 23, 12).
+Line(25, $Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Atom("P"))), "Simp", 0, 0).
+Line(26, $Conditional($Atom("P"), $Conditional($Box($Not($Atom("P"))), $Not($Box($Not($Atom("P")))))), "Modus Ponens", 25, 24).
+Line(27, $Conditional($Atom("P"), $Not($Box($Not($Atom("P"))))), "Modus Ponens", 26, 11).

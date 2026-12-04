@@ -10,6 +10,7 @@ import DerivedRules.Utils
 
 import qualified Data.Map as Map
 import Data.Maybe
+import Control.Applicative ((<|>))
 
 hypCaseDerivedRule :: ProofTree -> ProofTree
 hypCaseDerivedRule (ProofTree h _ _) =
@@ -44,45 +45,49 @@ recMP :: ([Sentence], Sentence)
 recMP = ([parse [cond] [] "H -> P", parse [cond] [] "H -> (P -> Q)"], (parse [cond] [] "H -> Q"))
     
 
-modusPonensCaseDerivedRule :: ProofTree -> ProofTree
-modusPonensCaseDerivedRule (ProofTree pfc pfj spfs) = 
-    ProofTree (p "H -> Q") "Modus Ponens"
-        [hpPf,
-        ProofTree (p "(H -> P) -> (H -> Q)") "Modus Ponens" 
-                [hpqPf,
-                ProofTree (p "(H -> (P -> Q)) -> ((H -> P) -> (H -> Q))") "Frege" []]]
-    where
-        subst = fromJust (unify (fst recMP) (map pfContent spfs))
-        p = \str -> parseWithSubst [cond] [] str subst
-        [hpPf, hpqPf] = spfs
+modusPonensCaseDerivedRule :: ProofTree -> Maybe ProofTree
+modusPonensCaseDerivedRule (ProofTree pfc pfj spfs@[hpPf, hpqPf]) = 
+    case unify (fst recMP) (map pfContent spfs) of
+        Nothing -> Nothing
+        Just subst -> 
+            let p = \str -> parseWithSubst [cond] [] str subst in
+            Just (ProofTree (p "H -> Q") "Modus Ponens"
+                    [hpPf,
+                    ProofTree (p "(H -> P) -> (H -> Q)") "Modus Ponens" 
+                            [hpqPf,
+                            ProofTree (p "(H -> (P -> Q)) -> ((H -> P) -> (H -> Q))") "Frege" []]])
 
-hypSyllCaseDerivedRule :: ProofTree -> ProofTree
-hypSyllCaseDerivedRule (ProofTree pfc pfj spfs) = 
-    ProofTree (p "H -> Q") "Modus Ponens"
-        [hpPf,
-        ProofTree (p "(H -> P) -> (H -> Q)") "Modus Ponens" 
-            [ProofTree (p "H -> (P -> Q)") "Modus Ponens" 
-                [pqPf,
-                ProofTree (p "(P -> Q) -> (H -> (P -> Q))") "Simp" []],
-            ProofTree (p "(H -> (P -> Q)) -> ((H -> P) -> (H -> Q))") "Frege" []]]
-    where
-        subst = fromJust (unify (fst hypSyll) (map pfContent spfs))
-        p = \str -> parseWithSubst [cond] [] str subst
-        [hpPf, pqPf] = spfs
+hypSyllCaseDerivedRule :: ProofTree -> Maybe ProofTree
+hypSyllCaseDerivedRule (ProofTree pfc pfj spfs@[hpPf, pqPf]) = 
+    case unify (fst hypSyll) (map pfContent spfs) of
+        Nothing -> Nothing
+        Just subst -> 
+            let p = \str -> parseWithSubst [cond] [] str subst in
+            Just (ProofTree (p "H -> Q") "Modus Ponens"
+                    [hpPf,
+                    ProofTree (p "(H -> P) -> (H -> Q)") "Modus Ponens" 
+                        [ProofTree (p "H -> (P -> Q)") "Modus Ponens" 
+                            [pqPf,
+                            ProofTree (p "(P -> Q) -> (H -> (P -> Q))") "Simp" []],
+                        ProofTree (p "(H -> (P -> Q)) -> ((H -> P) -> (H -> Q))") "Frege" []]])
+    -- where
+    --     subst = fromJust (unify (fst hypSyll) (map pfContent spfs))
+    --     p = \str -> parseWithSubst [cond] [] str subst
+    --     [hpPf, pqPf] = spfs
 
-middlePCaseDerivedRule :: ProofTree -> ProofTree
-middlePCaseDerivedRule (ProofTree pfc pfj spfs) = 
-    ProofTree (p "H -> Q") "Modus Ponens"
-        [ProofTree (p "H -> P") "Modus Ponens"
-            [pPf,
-            ProofTree (p "P -> (H -> P)") "Simp" []],
-        ProofTree (p "(H -> P) -> (H -> Q)") "Modus Ponens" 
-            [hpqPf,
-            ProofTree (p "(H -> (P -> Q)) -> ((H -> P) -> (H -> Q))") "Frege" []]]
-    where
-        subst = fromJust (unify (fst middleP) (map pfContent spfs))
-        p = \str -> parseWithSubst [cond] [] str subst
-        [pPf, hpqPf] = spfs
+middlePCaseDerivedRule :: ProofTree -> Maybe ProofTree
+middlePCaseDerivedRule (ProofTree pfc pfj spfs@[pPf, hpqPf]) = 
+    case unify (fst middleP) (map pfContent spfs) of
+        Nothing -> Nothing
+        Just subst -> 
+            let p = \str -> parseWithSubst [cond] [] str subst in
+            Just (ProofTree (p "H -> Q") "Modus Ponens"
+                    [ProofTree (p "H -> P") "Modus Ponens"
+                        [pPf,
+                        ProofTree (p "P -> (H -> P)") "Simp" []],
+                    ProofTree (p "(H -> P) -> (H -> Q)") "Modus Ponens" 
+                        [hpqPf,
+                        ProofTree (p "(H -> (P -> Q)) -> ((H -> P) -> (H -> Q))") "Frege" []]])
 
 proofIsClosed :: ProofTree -> Bool
 proofIsClosed pft@(ProofTree _ pfj spfs) =
@@ -94,10 +99,11 @@ proofIsClosed pft@(ProofTree _ pfj spfs) =
 oldUseDeduction' :: Sentence -> ProofTree -> ProofTree
 oldUseDeduction' hyp pfTree@(ProofTree pfc pfj spfs) =
     case pfj of
-        "Modus Ponens" -> modusPonensCaseDerivedRule pfTree
+        "Modus Ponens" -> fromJust (modusPonensCaseDerivedRule pfTree) -- NOTE the change
         "Assumption" -> if pfContent pfTree == hyp
                             then hypCaseDerivedRule pfTree
                             else axiomCaseDerivedRule hyp pfTree
+        -- "Necessitation" -> error ("deduction a necessitated sentence: " ++ show hyp ++ show pfTree)
         _ -> axiomCaseDerivedRule hyp pfTree
 
 -- deduction should be the last transformation that happens
@@ -108,18 +114,18 @@ useDeduction' hyp pfTree@(ProofTree pfc pfj spfs) =
             let currPrems = map pfContent spfs in
             case unify (premises modusPonens) currPrems of
                 Just s -> pfTree
-                Nothing -> case unify (fst hypSyll) currPrems of
-                    Just s -> hypSyllCaseDerivedRule pfTree
-                    Nothing -> case unify (fst middleP) currPrems of
-                        Just s -> middlePCaseDerivedRule pfTree
-                        Nothing -> case unify (fst recMP) currPrems of
-                            Just s -> modusPonensCaseDerivedRule pfTree
-                            Nothing -> error (
-                                "something wrong in new deduction fock" ++ "\n" ++
+                -- the order of the unifications below matters. 
+                -- specifically, for convergence_axiom for S4.4 (though the issue is completely independent of the modal aspect)
+                Nothing -> 
+                    let msg = "something wrong in new deduction fock" ++ "\n" ++
                                 show hyp ++ "\n" ++ 
                                 show pfc ++ "\n" ++ 
                                 show pfj ++ "\n" ++ 
-                                show (map pfContent spfs))
+                                show (map (\pft -> (pfContent pft, pfJustification pft)) spfs) in
+                    fromMaybe (error msg)
+                    (modusPonensCaseDerivedRule pfTree <|>
+                    hypSyllCaseDerivedRule pfTree <|> 
+                    middlePCaseDerivedRule pfTree)
         "Assumption" -> if pfContent pfTree == hyp
                             then hypCaseDerivedRule pfTree
                             else pfTree

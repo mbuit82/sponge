@@ -1,0 +1,6 @@
+Theorem: |- P -> MP
+
+Proof
+1. |- L~P -> ~P by T Axiom
+2. |- P -> MP by classical reasoning: 1
+QED
