@@ -1,6 +1,8 @@
 # sponge
 A modular proof checker for propositional axiomatic systems aimed at allowing the user to work at a high level of abstraction, so that the user can sketch axiomatic proofs as if on paper and get them automatically checked. 
 
+Since sponge can do proof search for classical propositional logic, the tool is effectively aimed at logics that extend classical logic. 
+
 ### The project has a few guiding ideas/goals: 
 - The user should input proofs as close to as they would on paper
 - The user should be able to abstract parts of a system that they are not focused on away
