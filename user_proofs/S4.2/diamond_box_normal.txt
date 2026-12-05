@@ -2,7 +2,7 @@ Theorem: |- ML(P -> Q) -> (MLP -> MLQ)
 
 
 Proof
-1. |- ML(LP -> LQ) -> (LMLP -> M((LP -> LQ) & LP))  by citing lemma_for_S42 (from S4)
+1. |- ML(LP -> LQ) -> (LMLP -> M((LP -> LQ) & LP))  by lemma_for_S42 (from S4)
 
 2. |- MLLP -> LMLP                                  by Convergence Axiom
 3. |- LP -> LLP                                     by 4 Axiom
@@ -12,13 +12,11 @@ Proof
 6. |- L(P -> Q) -> (LP -> LQ)                       by K Axiom
 7. |- LL(P -> Q) -> L(LP -> LQ)                     by K reasoning: 6
 8. |- L(P -> Q) -> LL(P -> Q)                       by 4 Axiom
-9. |- L(P -> Q) -> L(LP -> LQ)                      by classical reasoning: 8 7
+9. |- L(P -> Q) -> L(LP -> LQ)                      by classical reasoning: 7 8
 10. |- ML(P -> Q) -> (MLP -> MLQ)                   by Substitution: 5 9
 QED
 
 think this proof has a pretty good show of what sponge can do now
-note you don't actually need to say "applying" or "citing"
-and we have proof search on modal sentences (for minimal reults)! (will extend to classical soon)
 
 
 

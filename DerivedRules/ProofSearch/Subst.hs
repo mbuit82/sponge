@@ -23,40 +23,42 @@ sameTopOp (OpNode op1 args1) (OpNode op2 args2) =
 sameTopOp _ _ = Nothing
 
 modalCase :: String -> ProofTree -> ProofTree
-modalCase modalOpName eqPf@(ProofTree eqpfc _ _) = 
-    let subst = getSubstWithFail (parse [cond] [] "A -> B") eqpfc in
+modalCase modalOpName substPf@(ProofTree substpfc _ _) = 
+    let subst = getSubstWithFail (parse [cond] [] "A -> B") substpfc in
     let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
     case modalOpName of
-        "Diamond" -> ProofTree (p "MA -> MB") "K reasoning" [eqPf]
-        "Box" -> ProofTree (p "LA -> LB") "K reasoning" [eqPf]
-        _ -> error "unrecognized modal operator"
+        "Diamond" -> ProofTree (p "MA -> MB") "K reasoning" [substPf]
+        "Box" -> ProofTree (p "LA -> LB") "K reasoning" [substPf]
+
+-- helper because will want to change this to be not just intuitionistic so isolating it to make it smoother to change
+pfsFunc :: Sequent -> ProofTree
+pfsFunc = axProofSearchWithFail g4ip
 
 getSubstPf :: [(Sentence, ProofTree)] -> Sentence -> Sentence -> ProofTree
 getSubstPf sentSubsts oldSent newSent
-    | oldSent == newSent = axProofSearchWithFail g4ip (Sequent Set.empty (Set.singleton (OpNode cond [oldSent, newSent])))
+    | oldSent == newSent = pfsFunc (Sequent Set.empty (Set.singleton (OpNode cond [oldSent, newSent])))
     | otherwise = case Map.lookup (OpNode cond [oldSent, newSent]) (Map.fromList sentSubsts) of
         Just pf -> pf
         Nothing -> case sameTopOp oldSent newSent of
-            Nothing -> axProofSearchWithFail g4ip (Sequent Set.empty (Set.singleton (OpNode cond [oldSent, newSent])))
+            Nothing -> pfsFunc (Sequent Set.empty (Set.singleton (OpNode cond [oldSent, newSent])))
             Just ("Box", [[oldArg], [newArg]]) -> modalCase "Box" (getSubstPf sentSubsts oldArg newArg)
             Just ("Diamond", [[oldArg], [newArg]]) -> modalCase "Diamond" (getSubstPf sentSubsts oldArg newArg)
             Just ("Conditional", [[oldAnt, oldConsq], [newAnt, newConsq]]) -> 
                 let antPfs = map (\(s1, s2) -> getSubstPf sentSubsts s1 s2) [(newAnt, oldAnt), (oldConsq, newConsq)] in
                 let ant = Set.fromList (map pfContent antPfs) in
-                let asPf = axProofSearchWithFail g4ip (Sequent ant (Set.singleton (OpNode cond [oldSent, newSent]))) in
+                let asPf = pfsFunc (Sequent ant (Set.singleton (OpNode cond [oldSent, newSent]))) in
                 composeDerivations (mkSentSubsts antPfs) asPf
             Just (_, [oldArgs, newArgs]) -> 
                 let antPfs = zipWith (getSubstPf sentSubsts) oldArgs newArgs in
                 let ant = Set.fromList (map pfContent antPfs) in
-                let asPf = axProofSearchWithFail g4ip (Sequent ant (Set.singleton (bicondDef [oldSent, newSent]))) in
+                let asPf = pfsFunc (Sequent ant (Set.singleton (OpNode cond [oldSent, newSent]))) in
                 composeDerivations (mkSentSubsts antPfs) asPf
 
 solveSubst :: Sentence -> ProofTree -> [(Sentence, ProofTree)] -> ProofTree
 solveSubst newSent pfOld sentSubsts = 
-    let eqPf = getSubstPf sentSubsts (pfContent pfOld) newSent in
-    let subst = getSubstWithFail (parse [cond] [] "OLD -> NEW") (pfContent eqPf) in
-    let p = \str -> parseWithSubst [cond, andOp, orOp, negOp, box] [diamond, bicond] str subst in
-    ProofTree (p "NEW") "Modus Ponens" [pfOld, eqPf] 
+    let substPf = getSubstPf sentSubsts (pfContent pfOld) newSent in
+    let subst = getSubstWithFail (parse [cond] [] "OLD -> NEW") (pfContent substPf) in
+    ProofTree (parseWithSubst [] [] "NEW" subst) "Modus Ponens" [pfOld, substPf] 
 
 useSubst' :: ProofTree -> ProofTree
 useSubst' (ProofTree newSent "Substitution" (pfOld:implPfs)) =

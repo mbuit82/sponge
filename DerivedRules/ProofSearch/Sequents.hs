@@ -152,7 +152,7 @@ negL5 = mkSequentRule "L~5"
 -- For the sequent system by itself, this is immoral, but the compiler I think justifies this for this use case
 
 mInvertibleRules :: [SequentRule]
-mInvertibleRules = [ax, andL, arrowR, arrowL1, arrowL2, arrowL3, andR, orL]
+mInvertibleRules = [ax, andL, arrowR, andR, arrowL1, arrowL2, arrowL3, orL]
 mNoninvertibleRules :: [SequentRule]
 mNoninvertibleRules = [orR0, orR1, arrowL4]
 

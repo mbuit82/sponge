@@ -117,15 +117,10 @@ useDeduction' hyp pfTree@(ProofTree pfc pfj spfs) =
                 -- the order of the unifications below matters. 
                 -- specifically, for convergence_axiom for S4.4 (though the issue is completely independent of the modal aspect)
                 Nothing -> 
-                    let msg = "something wrong in new deduction fock" ++ "\n" ++
-                                show hyp ++ "\n" ++ 
-                                show pfc ++ "\n" ++ 
-                                show pfj ++ "\n" ++ 
-                                show (map (\pft -> (pfContent pft, pfJustification pft)) spfs) in
                     fromMaybe (error msg)
-                    (modusPonensCaseDerivedRule pfTree <|>
-                    hypSyllCaseDerivedRule pfTree <|> 
-                    middlePCaseDerivedRule pfTree)
+                        (modusPonensCaseDerivedRule pfTree <|>
+                        middlePCaseDerivedRule pfTree <|> 
+                        hypSyllCaseDerivedRule pfTree)
         "Assumption" -> if pfContent pfTree == hyp
                             then hypCaseDerivedRule pfTree
                             else pfTree
@@ -133,6 +128,12 @@ useDeduction' hyp pfTree@(ProofTree pfc pfj spfs) =
                             then pfTree
                             else error "bad case"
         _ -> pfTree
+    where msg = "something wrong in new deduction fock" ++ "\n" ++
+            show hyp ++ "\n" ++ 
+            show pfc ++ "\n" ++ 
+            show pfj ++ "\n" ++ 
+            show (map (\pft -> (pfContent pft, pfJustification pft)) spfs)
+
 
 useDeduction :: Sentence -> ProofTree -> ProofTree
 useDeduction hyp = applyOverTree (useDeduction' hyp)
